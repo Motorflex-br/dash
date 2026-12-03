@@ -12,7 +12,14 @@ details{background:#111c36;border:1px solid #1e293b;border-radius:12px;padding:1
 <script src="telas.js"></script><script>
 const h=new URLSearchParams(location.hash.slice(1));const n=h.get('n')||'usuario',f=h.get('f')==='1',e=h.get('e')==='1',u=(h.get('u')||'').replace(/[^a-z0-9._-]/gi,'');
 const NV0={admin:'Administrador',master:'Gestor master',logistica:'Logística',usuario:'Usuário comum'};
-document.getElementById('quem').textContent=u?'de '+u:'';const q=document.getElementById('quem');const b=document.createElement('span');b.className='nv';b.textContent=h.get('s')!=null?'Telas escolhidas':(NV0[n]||NV0.usuario);q.after(b);
-const box=document.getElementById('telas');box.textContent='';let ar='';
-(h.get('s')!=null?MF_TELAS.filter((t,i)=>h.get('s').split('.').includes(String(i))):MF_TELAS.filter(t=>mfTelaPode(t[3],n,f,e))).forEach(([a,t,d])=>{if(a!==ar){ar=a;const x=document.createElement('div');x.className='ar';x.textContent=a;box.append(x)}const r=document.createElement('div');r.className='t';const bb=document.createElement('b');bb.textContent=t;const s=document.createElement('span');s.textContent=d;r.append(bb,s);box.append(r)});
+const SG=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const DESC={};MF_TELAS.forEach((t,i)=>DESC[SG(t[1])]={i,a:t[0],n:t[1],d:t[2],r:t[3]});
+const q=document.getElementById('quem');q.textContent=u?'de '+u:'';const bd=document.createElement('span');bd.className='nv';q.after(bd);
+const box=document.getElementById('telas');
+function mostra(L){box.textContent='';let ar='';if(!L.length){box.textContent='Nenhuma tela liberada. Fale com o administrador.';return}L.forEach(x=>{if(x.a!==ar){ar=x.a;const d=document.createElement('div');d.className='ar';d.textContent=ar||'Outras';box.append(d)}const r=document.createElement('div');r.className='t';const b=document.createElement('b');b.textContent=x.n;r.append(b);if(x.d){const s=document.createElement('span');s.textContent=x.d;r.append(s)}box.append(r)})}
+(async()=>{let M=null;try{const r=await fetch('https://mf-gestao-realtime.andrenmreal.workers.dev/public/telas-menu',{cache:'no-store'});M=await r.json()}catch(e){}
+ const TODAS=[];if(M&&M.areas)M.areas.forEach(a=>a.t.forEach(t=>TODAS.push({a:a.n,n:t.n,s:t.s,d:(DESC[t.s]||{}).d||''})));else MF_TELAS.forEach(t=>TODAS.push({a:t[0],n:t[1],s:SG(t[1]),d:t[2]}));
+ if(h.get('t')!=null){bd.textContent='Telas escolhidas';const S=h.get('t').split('.').filter(Boolean);mostra(S.map(s=>TODAS.find(x=>x.s===s)||(DESC[s]?{a:DESC[s].a,n:DESC[s].n,s,d:DESC[s].d}:null)).filter(Boolean))}
+ else if(h.get('s')!=null){bd.textContent='Telas escolhidas';const I=h.get('s').split('.');mostra(MF_TELAS.filter((t,i)=>I.includes(String(i))).map(t=>({a:t[0],n:t[1],d:t[2]})))}
+ else{bd.textContent=NV0[n]||NV0.usuario;mostra(TODAS.filter(x=>{const d=DESC[x.s];return mfTelaPode(d?d.r:'',n,f,e)&&!(n==='logistica'&&!d)}))}})();
 </script></body></html>
