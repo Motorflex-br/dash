@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotos no Bling — contagem</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1320);--card:light-dark(#fff,#151d2e);--ink:light-dark(#13202f,#e6ecf5);--mut:light-dark(#5b6b80,#94a3b8);--ok:#1a9b5c;--pr:#1240e0;--wa:#d99a00;--er:#c8362f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px}h1{font-size:30px;margin:0 0 4px}.sub{color:var(--mut);font-size:14px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.k{background:var(--card);border-radius:14px;padding:14px 16px}.k b{display:block;font-size:32px;line-height:1.1}.k span{color:var(--mut);font-size:13px}
+.bar{height:16px;border-radius:9px;background:light-dark(#e4e9f1,#24304a);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.m{background:var(--card);border-radius:14px;padding:16px;margin-top:12px}.m h3{margin:0 0 6px;font-size:18px}.m p{margin:8px 0 0;color:var(--mut);font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+</style></head><body><main>
+<h1>Fotos dos produtos no Bling</h1><div class="sub" id="at">Carregando…</div>
+<div class="big" id="big"></div>
+<div class="m"><h3>Todos os produtos ativos</h3><div class="bar" id="gbar"></div>
+<div class="leg"><span><i style="background:var(--ok)"></i>3 fotos ou mais</span><span><i style="background:var(--wa)"></i>1 ou 2 fotos</span><span><i style="background:var(--er)"></i>sem foto / link quebrado</span></div></div>
+<div id="marcas"></div>
+<p class="sub">Atualiza sozinho a cada 30 segundos.</p>
+</main>
+<script>
+{const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function go(){try{const d=await (await fetch('https://mf-gestao-realtime.andrenmreal.workers.dev/public/fotos/status?t='+Date.now(),{cache:'no-store'})).json();
+const t=d.total||0,ok=d.com3||0,m3=d.menos3||0,sem=(d.sem||0)+(d.quebradas||0);
+document.getElementById('at').textContent='Atualizado em '+(d.atualizado?new Date(d.atualizado).toLocaleString('pt-BR'):'—');
+document.getElementById('big').innerHTML=[[t,'produtos ativos'],[ok,'com 3 fotos ou mais'],[m3,'com 1 ou 2 fotos'],[sem,'sem foto ou link quebrado']].map(([n,l])=>'<div class="k"><b>'+E(n)+'</b><span>'+E(l)+'</span></div>').join('');
+const p=x=>t?(100*x/t).toFixed(1)+'%':'0';document.getElementById('gbar').innerHTML='<i style="width:'+p(ok)+';background:var(--ok)"></i><i style="width:'+p(m3)+';background:var(--wa)"></i><i style="width:'+p(sem)+';background:var(--er)"></i>';
+document.getElementById('marcas').innerHTML=(d.marcas||[]).map(x=>{const tt=x.total||1,a=(100*(x.ok||0)/tt).toFixed(1),b=(100*((x.importados||0))/tt).toFixed(1),c=(100*Math.max(0,(x.prontos||0)-(x.importados||0))/tt).toFixed(1);return '<div class="m"><h3>'+E(x.marca)+' — '+E(x.total)+' produtos</h3><div class="bar"><i style="width:'+a+'%;background:var(--ok)"></i><i style="width:'+b+'%;background:#0f7d4a"></i><i style="width:'+c+'%;background:var(--pr)"></i></div><p>Já tinham foto: '+E(x.ok||0)+' · Prontos para entrar: '+E(x.prontos||0)+' · Já entraram no Bling: '+E(x.importados||0)+'<br>'+E(x.situacao||'')+'</p></div>'}).join('');
+}catch(e){document.getElementById('at').textContent='Não consegui ler a contagem agora; tento de novo em 30 s.'}}
+go();setInterval(go,30000)}
+</script></body></html>
